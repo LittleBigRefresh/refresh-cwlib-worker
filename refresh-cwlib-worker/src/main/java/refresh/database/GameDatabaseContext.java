@@ -17,11 +17,10 @@ public class GameDatabaseContext implements AutoCloseable {
         }
     }
 
-    public GameDatabaseContext() throws SQLException {
-        String url = "jdbc:postgresql://localhost/refresh";
-        this.conn = DriverManager.getConnection(url, "refresh", "refresh");
+    public GameDatabaseContext(String connectionString) throws SQLException {
+        this.conn = DriverManager.getConnection(connectionString);
     }
-
+ 
     private void deleteWorkers() throws SQLException {
         String sql = "DELETE FROM \"Workers\" WHERE \"Class\" = 1";
         try(Statement stmt = conn.createStatement()) {
