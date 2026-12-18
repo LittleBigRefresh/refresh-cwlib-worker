@@ -5,8 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -33,7 +34,7 @@ public abstract class Config {
      * what GetCurrentConfigVersion() returns. This method's purpose is to apply migrations by modifying the JsonNode
      * passed by oldConfig, so LoadFromJsonFile could then deserialize it to an object of this sub-class' type.
      */
-    protected abstract void Migrate(int oldVer, JsonNode oldConfig);
+    protected abstract void Migrate(int oldVer, ObjectNode oldConfig);
 
     /**
      * Use this constructor to load from a file. The filename specified will be combined with what's set in
@@ -54,7 +55,7 @@ public abstract class Config {
         boolean shouldSave = false;
 
         if (Files.exists(filepath)) {
-            JsonNode deserialized = new ObjectMapper().readTree(Files.readString(filepath));
+            ObjectNode deserialized = (ObjectNode)(new ObjectMapper().readTree(Files.readString(filepath)));
             int serializedVersion = deserialized.get("Version").asInt();
             boolean shouldMigrate = serializedVersion < config.GetCurrentConfigVersion();
 
