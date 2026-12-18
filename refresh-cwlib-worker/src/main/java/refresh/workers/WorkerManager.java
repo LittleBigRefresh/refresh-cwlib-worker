@@ -31,7 +31,7 @@ public class WorkerManager {
     public WorkerManager(ConfigStore configs) throws SQLException {
         this._configs = configs;
 
-        try(GameDatabaseContext context = new GameDatabaseContext(configs.Worker.DatabaseConnectionString)) {
+        try(GameDatabaseContext context = new GameDatabaseContext(configs.Worker)) {
             this._workerId = context.createWorker();
             logger.debug("Assigned worker id: {}", this._workerId);
         }

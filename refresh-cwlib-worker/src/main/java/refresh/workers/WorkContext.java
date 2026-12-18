@@ -11,7 +11,7 @@ public class WorkContext implements AutoCloseable {
 
     public WorkContext(WorkerConfig config) throws SQLException {
         this.Config = config;
-        this.Database = new GameDatabaseContext(config.DatabaseConnectionString);
+        this.Database = new GameDatabaseContext(config);
     }
 
     @Override
