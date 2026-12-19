@@ -48,7 +48,7 @@ public abstract class Config {
         }
         catch (Exception ex)
         {
-            throw new SerializationException("Failed to create config instance in LoadFromJsonFile()!");
+            throw new SerializationException("Failed to create instance of " + clazz.getSimpleName() + " in LoadFromJsonFile()!");
         }
 
         Path filepath = Path.of(WorkerFileSystem.GetDataDirectory().toString(), filename);
@@ -61,6 +61,8 @@ public abstract class Config {
 
             // Migrate if necessary (serialized version is lower than what we expect)
             if (shouldMigrate) {
+                logger.debug("Migrating {} from version {} to {}.", clazz.getSimpleName(), serializedVersion, config.GetCurrentConfigVersion());
+
                 config.Migrate(serializedVersion, deserialized);
                 shouldSave = true;
             }
@@ -69,7 +71,7 @@ public abstract class Config {
             config = mapper.treeToValue(deserialized, clazz);
         }
         else {
-            logger.info("A new config {} is being created at {}.", clazz.getTypeName(), filepath);
+            logger.info("A new {} is being created at {}.", clazz.getSimpleName(), filepath);
             shouldSave = true;
         }
 
@@ -78,7 +80,6 @@ public abstract class Config {
 
         // Now save the config if we've migrated it, or newly created it.
         if (shouldSave) {
-            logger.debug("Saving migrated or created config {} to {}.", clazz.getTypeName(), filepath);
             config.SaveToJsonFile();
         }
 
@@ -86,6 +87,8 @@ public abstract class Config {
     }
 
     public void SaveToJsonFile() throws JsonProcessingException, IOException {
+        logger.debug("Saving {} to {}.", this.getClass().getSimpleName(), this.Filepath);
+
         String reserialized = mapper.writeValueAsString(this);
         Files.writeString(this.Filepath, reserialized);
     }
