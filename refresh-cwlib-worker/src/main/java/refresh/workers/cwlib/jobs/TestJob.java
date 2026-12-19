@@ -9,6 +9,7 @@ import refresh.workers.cwlib.state.AssetListState;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class TestJob extends WorkerJob {
     @Override
@@ -20,7 +21,7 @@ public class TestJob extends WorkerJob {
     public void executeJob(WorkContext context) throws IOException {
         AssetListState state = (AssetListState)this.jobState;
         for (String asset : state.Assets) {
-            File file = new File("X:\\Refresh\\Refresh.GameServer\\bin\\Debug\\net9.0\\dataStore\\" + asset);
+            File file = Path.of(context.Config.DataStorePath, asset).toFile();
 
             if(!file.exists())
                 continue;

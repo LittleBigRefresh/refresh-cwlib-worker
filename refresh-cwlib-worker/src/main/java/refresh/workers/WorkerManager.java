@@ -3,6 +3,8 @@ package refresh.workers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import refresh.config.ConfigStore;
 import refresh.database.GameDatabaseContext;
 import refresh.database.models.PersistentJobState;
 import refresh.workers.cwlib.jobs.TestJob;
@@ -24,9 +26,12 @@ public class WorkerManager {
     private final List<WorkerJob> _jobs = new ArrayList<>();
 
     private final ObjectMapper _mapper = new ObjectMapper();
+    private final ConfigStore _configs;
 
-    public WorkerManager() throws SQLException {
-        try(GameDatabaseContext context = new GameDatabaseContext()) {
+    public WorkerManager(ConfigStore configs) throws SQLException {
+        this._configs = configs;
+
+        try(GameDatabaseContext context = new GameDatabaseContext(configs.Worker.Database)) {
             this._workerId = context.createWorker();
             logger.debug("Assigned worker id: {}", this._workerId);
         }
@@ -35,7 +40,7 @@ public class WorkerManager {
     }
 
     private void runWorkCycle() throws Exception {
-        try(WorkContext context = new WorkContext()) {
+        try(WorkContext context = new WorkContext(this._configs.Worker)) {
             for (WorkerJob job : this._jobs) {
                 PersistentJobState jobState = context.Database.getJobState(job.getJobId());
 
