@@ -26,12 +26,12 @@ public class WorkerManager {
     private final List<WorkerJob> _jobs = new ArrayList<>();
 
     private final ObjectMapper _mapper = new ObjectMapper();
-    private ConfigStore _configs;
+    private final ConfigStore _configs;
 
     public WorkerManager(ConfigStore configs) throws SQLException {
         this._configs = configs;
 
-        try(GameDatabaseContext context = new GameDatabaseContext(configs.Worker)) {
+        try(GameDatabaseContext context = new GameDatabaseContext(configs.Worker.Database)) {
             this._workerId = context.createWorker();
             logger.debug("Assigned worker id: {}", this._workerId);
         }

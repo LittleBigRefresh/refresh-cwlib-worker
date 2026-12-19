@@ -4,6 +4,8 @@ import java.nio.file.Path;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import refresh.config.properties.DatabaseProperties;
+
 public class WorkerConfig extends Config {
     public int GetCurrentConfigVersion() {
         return 1;
@@ -14,8 +16,5 @@ public class WorkerConfig extends Config {
     }
 
     public String DataStorePath = Path.of(WorkerFileSystem.GetDataDirectory().toString(), "dataStore").toString();
-    public String DatabaseHost = "localhost";
-    public String DatabaseName = "refresh";
-    public String DatabaseUser = "refresh";
-    public String DatabasePassword = "refresh";
+    public DatabaseProperties Database = new DatabaseProperties();
 }
