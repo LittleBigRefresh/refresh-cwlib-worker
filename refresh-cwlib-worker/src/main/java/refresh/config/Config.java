@@ -89,7 +89,9 @@ public abstract class Config {
     public void SaveToJsonFile() throws JsonProcessingException, IOException {
         logger.debug("Saving {} to {}.", this.getClass().getSimpleName(), this.Filepath);
 
-        String reserialized = mapper.writeValueAsString(this);
+        String reserialized = mapper
+            .writerWithDefaultPrettyPrinter()
+            .writeValueAsString(this);
         Files.writeString(this.Filepath, reserialized);
     }
 }
