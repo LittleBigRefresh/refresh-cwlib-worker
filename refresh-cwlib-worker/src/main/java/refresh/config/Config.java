@@ -31,7 +31,7 @@ public abstract class Config {
 
     /**
      * Allows sub-class types to apply migrations to the passed oldConfig if its schema version is lower than
-     * what GetCurrentConfigVersion() returns. This method's purpose is to apply migrations by modifying the JsonNode
+     * what GetCurrentConfigVersion() returns. This method's purpose is to apply migrations by modifying the ObjectNode
      * passed by oldConfig, so LoadFromJsonFile could then deserialize it to an object of this sub-class' type.
      */
     protected abstract void Migrate(int oldVer, ObjectNode oldConfig);
@@ -48,7 +48,7 @@ public abstract class Config {
         }
         catch (Exception ex)
         {
-            throw new SerializationException("Failed to create instance of " + clazz.getSimpleName() + " in LoadFromJsonFile()!");
+            throw new SerializationException("Failed to create instance of " + clazz.getSimpleName() + " in LoadFromJsonFile(): " + ex.getMessage());
         }
 
         Path filepath = Path.of(WorkerFileSystem.GetDataDirectory().toString(), filename);
@@ -57,17 +57,23 @@ public abstract class Config {
         if (Files.exists(filepath)) {
             ObjectNode deserialized = (ObjectNode)(new ObjectMapper().readTree(Files.readString(filepath)));
             int serializedVersion = deserialized.get("Version").asInt();
-            boolean shouldMigrate = serializedVersion < config.GetCurrentConfigVersion();
 
             // Migrate if necessary (serialized version is lower than what we expect)
-            if (shouldMigrate) {
+            if (serializedVersion < config.GetCurrentConfigVersion()) {
                 logger.debug("Migrating {} from version {} to {}.", clazz.getSimpleName(), serializedVersion, config.GetCurrentConfigVersion());
 
-                config.Migrate(serializedVersion, deserialized);
+                try {
+                    config.Migrate(serializedVersion, deserialized);
+                }
+                catch (NullPointerException ex) {
+                    throw new NullPointerException("NullPointerException happened while migrating " + clazz.getSimpleName() + " (" + filepath + ")! "
+                        + "This likely means you've manually removed expected attributes, or you've manually modified your config version, so you'll have to fix this yourself.");
+                }
+                
                 shouldSave = true;
             }
             
-            // The JsonNode we parsed out of the file was adjusted, so now we can try deserializing.
+            // The ObjectNode we parsed out of the file was adjusted, so now we can try deserializing.
             config = mapper.treeToValue(deserialized, clazz);
         }
         else {
@@ -78,7 +84,7 @@ public abstract class Config {
         config.Filepath = filepath;
         config.Version = config.GetCurrentConfigVersion();
 
-        // Now save the config if we've migrated it, or newly created it.
+        // Now save the config if we've either migrated it, or newly created it.
         if (shouldSave) {
             config.SaveToJsonFile();
         }
@@ -90,8 +96,10 @@ public abstract class Config {
         logger.debug("Saving {} to {}.", this.getClass().getSimpleName(), this.Filepath);
 
         String reserialized = mapper
+            // Ensure this config's formatting allows the operator to easily edit it in a text editor.
             .writerWithDefaultPrettyPrinter()
             .writeValueAsString(this);
+
         Files.writeString(this.Filepath, reserialized);
     }
 }
