@@ -48,7 +48,7 @@ public abstract class Config {
         }
         catch (Exception ex)
         {
-            throw new SerializationException("Failed to create instance of " + clazz.getSimpleName() + " in LoadFromJsonFile(): " + ex.getMessage());
+            throw new SerializationException(ex.getClass().getTypeName() + " happened while creating instance of " + clazz.getSimpleName() + " in LoadFromJsonFile(): " + ex.getMessage());
         }
 
         Path filepath = Path.of(WorkerFileSystem.GetDataDirectory().toString(), filename);

@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 
 import refresh.configs.ConfigStore;
+import refresh.configs.WorkerFileSystem;
 import refresh.workers.WorkerManager;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ public class Main {
         logger.info("Starting up worker manager...");
 
         logger.info("Initializing configs...");
+        WorkerFileSystem.GetDataDirectory(); // init now to not throw later potentially
         ConfigStore configs = new ConfigStore();
 
         logger.info("Starting worker manager!");
