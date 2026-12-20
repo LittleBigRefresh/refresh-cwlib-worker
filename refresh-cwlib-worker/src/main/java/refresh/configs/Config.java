@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cwlib.ex.SerializationException;
+import refresh.exceptions.WorkerException;
 
 // Based on https://github.com/LittleBigRefresh/Bunkum/blob/main/Bunkum.Core/Configuration/Config.cs
 public abstract class Config {
@@ -48,7 +49,7 @@ public abstract class Config {
         }
         catch (Exception ex)
         {
-            throw new SerializationException(ex.getClass().getTypeName() + " happened while creating instance of " + clazz.getSimpleName() + " in LoadFromJsonFile(): " + ex.getMessage());
+            throw new WorkerException(ex.getClass().getTypeName() + " happened while creating instance of " + clazz.getSimpleName() + " in LoadFromJsonFile(): " + ex.getMessage());
         }
 
         Path filepath = Path.of(WorkerFileSystem.GetDataDirectory().toString(), filename);
@@ -66,7 +67,7 @@ public abstract class Config {
                     config.Migrate(serializedVersion, deserialized);
                 }
                 catch (NullPointerException ex) {
-                    throw new NullPointerException("NullPointerException happened while migrating " + clazz.getSimpleName() + " (" + filepath + ")! "
+                    throw new WorkerException("NullPointerException happened while migrating " + clazz.getSimpleName() + " (" + filepath + ")! "
                         + "This likely means you've manually removed expected attributes, or you've manually modified your config version, so you'll have to fix this yourself.");
                 }
                 
