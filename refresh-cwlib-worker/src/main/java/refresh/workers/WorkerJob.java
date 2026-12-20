@@ -5,7 +5,9 @@ public abstract class WorkerJob {
         return this.getClass().getSimpleName();
     }
 
-    protected abstract Class<?> getJobStateType();
+    protected Class<?> getJobStateType() {
+        return null;
+    }
 
     protected Object jobState;
 

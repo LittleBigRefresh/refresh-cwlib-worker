@@ -8,6 +8,7 @@ import refresh.configs.ConfigStore;
 import refresh.database.GameDatabaseContext;
 import refresh.database.models.PersistentJobState;
 import refresh.workers.cwlib.jobs.TestJob;
+import refresh.workers.cwlib.jobs.StatelessTestJob;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -37,19 +38,25 @@ public class WorkerManager {
         }
 
         this._jobs.add(new TestJob());
+        this._jobs.add(new StatelessTestJob());
     }
 
     private void runWorkCycle() throws Exception {
         try(WorkContext context = new WorkContext(this._configs.Worker)) {
             for (WorkerJob job : this._jobs) {
-                PersistentJobState jobState = context.Database.getJobState(job.getJobId());
 
-                if(jobState == null) {
-                    logger.debug("Job {} has no state in the db, waiting for Refresh to give us stuff to work on...", job.getJobId());
-                    continue;
+                // If the job specifies a state type (getJobStateType() is overridden to not return null),
+                // then fetch and deserialize the state, and assume it's required for the job.
+                if (job.getJobStateType() != null) {
+                    PersistentJobState jobState = context.Database.getJobState(job.getJobId());
+
+                    if (jobState == null) {
+                        logger.debug("Job {} has no state in the db, waiting for Refresh to give us stuff to work on...", job.getJobId());
+                        continue;
+                    }
+
+                    job.jobState = this._mapper.readValue(jobState.State, job.getJobStateType());
                 }
-
-                job.jobState = this._mapper.readValue(jobState.State, job.getJobStateType());
 
                 job.executeJob(context);
             }
