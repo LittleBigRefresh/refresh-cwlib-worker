@@ -1,5 +1,6 @@
 package refresh.database;
 
+import refresh.configs.properties.DatabaseProperties;
 import refresh.database.models.PersistentJobState;
 import refresh.database.models.WorkerInfo;
 
@@ -17,11 +18,11 @@ public class GameDatabaseContext implements AutoCloseable {
         }
     }
 
-    public GameDatabaseContext() throws SQLException {
-        String url = "jdbc:postgresql://localhost/refresh";
-        this.conn = DriverManager.getConnection(url, "refresh", "refresh");
+    public GameDatabaseContext(DatabaseProperties properties) throws SQLException {
+        String url = String.format("jdbc:postgresql://%s/%s", properties.Host, properties.Name);
+        this.conn = DriverManager.getConnection(url, properties.User, properties.Password);
     }
-
+ 
     private void deleteWorkers() throws SQLException {
         String sql = "DELETE FROM \"Workers\" WHERE \"Class\" = 1";
         try(Statement stmt = conn.createStatement()) {
