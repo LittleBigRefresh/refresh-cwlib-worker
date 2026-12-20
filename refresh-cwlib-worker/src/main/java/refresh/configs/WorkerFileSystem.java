@@ -1,4 +1,4 @@
-package refresh.config;
+package refresh.configs;
 
 import java.io.IOException;
 import java.nio.file.Files;

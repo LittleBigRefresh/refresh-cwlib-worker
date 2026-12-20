@@ -4,7 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 
-import refresh.config.ConfigStore;
+import refresh.configs.ConfigStore;
 import refresh.workers.WorkerManager;
 
 import java.io.IOException;

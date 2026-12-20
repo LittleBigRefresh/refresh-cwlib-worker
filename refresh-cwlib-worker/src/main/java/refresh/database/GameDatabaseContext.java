@@ -1,6 +1,6 @@
 package refresh.database;
 
-import refresh.config.properties.DatabaseProperties;
+import refresh.configs.properties.DatabaseProperties;
 import refresh.database.models.PersistentJobState;
 import refresh.database.models.WorkerInfo;
 

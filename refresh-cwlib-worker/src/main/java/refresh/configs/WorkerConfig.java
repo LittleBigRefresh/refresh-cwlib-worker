@@ -1,10 +1,10 @@
-package refresh.config;
+package refresh.configs;
 
 import java.nio.file.Path;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import refresh.config.properties.DatabaseProperties;
+import refresh.configs.properties.DatabaseProperties;
 
 public class WorkerConfig extends Config {
     public int GetCurrentConfigVersion() {

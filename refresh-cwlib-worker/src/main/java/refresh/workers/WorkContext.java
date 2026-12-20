@@ -1,6 +1,6 @@
 package refresh.workers;
 
-import refresh.config.WorkerConfig;
+import refresh.configs.WorkerConfig;
 import refresh.database.GameDatabaseContext;
 
 import java.sql.SQLException;

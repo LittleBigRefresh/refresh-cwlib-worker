@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import refresh.config.ConfigStore;
+import refresh.configs.ConfigStore;
 import refresh.database.GameDatabaseContext;
 import refresh.database.models.PersistentJobState;
 import refresh.workers.cwlib.jobs.TestJob;

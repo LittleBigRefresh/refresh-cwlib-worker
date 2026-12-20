@@ -1,4 +1,4 @@
-package refresh.config.properties;
+package refresh.configs.properties;
 
 public class DatabaseProperties {
     public String Host = "localhost";
