@@ -61,8 +61,6 @@ public abstract class Config {
 
             // Migrate if necessary (serialized version is lower than what we expect)
             if (serializedVersion < config.GetCurrentConfigVersion()) {
-                logger.debug("Migrating {} from version {} to {}.", clazz.getSimpleName(), serializedVersion, config.GetCurrentConfigVersion());
-
                 try {
                     config.Migrate(serializedVersion, deserialized);
                 }
@@ -71,6 +69,7 @@ public abstract class Config {
                         + "This likely means you've manually removed expected attributes, or you've manually modified your config version, so you'll have to fix this yourself.");
                 }
                 
+                logger.info("Successfully migrated {} from version {} to {}!", clazz.getSimpleName(), serializedVersion, config.GetCurrentConfigVersion());
                 shouldSave = true;
             }
             
