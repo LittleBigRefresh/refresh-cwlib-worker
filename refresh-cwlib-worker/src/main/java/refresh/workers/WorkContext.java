@@ -1,14 +1,17 @@
 package refresh.workers;
 
+import refresh.configs.WorkerConfig;
 import refresh.database.GameDatabaseContext;
 
 import java.sql.SQLException;
 
 public class WorkContext implements AutoCloseable {
+    public final WorkerConfig Config;
     public final GameDatabaseContext Database;
 
-    public WorkContext() throws SQLException {
-        this.Database = new GameDatabaseContext();
+    public WorkContext(WorkerConfig config) throws SQLException {
+        this.Config = config;
+        this.Database = new GameDatabaseContext(config.Database);
     }
 
     @Override
