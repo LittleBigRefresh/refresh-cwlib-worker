@@ -9,7 +9,7 @@ import refresh.workers.WorkerJob;
 public class StatelessTestJob extends WorkerJob {
     @Override
     public void executeJob(WorkContext context) throws IOException {
-        File file = new File("/var/home/ich/Development/LBP/Refresh-DB/dataStore/");
+        File file = new File(context.Config.DataStorePath);
         file.listFiles();
 
         // Just print the name of a random file
