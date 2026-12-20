@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import refresh.exceptions.WorkerException;
+
 // Based on https://github.com/LittleBigRefresh/Bunkum/blob/main/Bunkum.Core/BunkumFileSystem.cs
 public abstract class WorkerFileSystem {
     private static final Logger logger = LogManager.getLogger();
@@ -30,8 +32,7 @@ public abstract class WorkerFileSystem {
                 Files.createDirectories(path);
             }
             catch (IOException ex) {
-                logger.warn("Couldn't create directories for WORKER_DATA_FOLDER because of an IOException: '" + ex.getMessage() + "'."
-                    + " We will fall back to using the current directory for configs.");
+                throw new WorkerException("IOException happened while creating missing sub-directories for WORKER_DATA_FOLDER: '" + ex.getMessage() + "'.");
             }
         }
 
